@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label, Textarea } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
 import { requestJson } from "@/features/api-client";
+import { fieldA11y } from "@/features/forms/field-errors";
 import { pl } from "@/features/i18n/pl";
 import type { CreateRequestResponse, HandoverModeValue } from "@/server/api-types";
 
@@ -69,11 +70,7 @@ export function RequestForm({ projectId, projectMode }: RequestFormProps) {
     );
   }
 
-  const fieldId = (name: string) => `${formId}-${name}`;
-  const describedBy = (name: string, hint = false) =>
-    [hint ? `${fieldId(name)}-hint` : null, fields[name] ? `${fieldId(name)}-error` : null]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  const { id: fieldId, describedBy } = fieldA11y(formId, fields);
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
