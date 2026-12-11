@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
 import { splitCommaList, splitLines } from "@/features/format";
+import { fieldA11y } from "@/features/forms/field-errors";
 import { pl } from "@/features/i18n/pl";
 import type { HandoverModeValue, ReadinessLevelValue } from "@/server/api-types";
 import { getLicenceInfo, LICENCES, UNKNOWN_LICENCE } from "@/server/licences";
@@ -64,7 +65,7 @@ export function ProjectForm({
   const [saved, setSaved] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const formId = React.useId();
-  const id = (name: string) => `${formId}-${name}`;
+  const { id, invalid, describedBy, error: fieldMessage } = fieldA11y(formId, fields);
   const parsedVideo = parseVideoUrl(video);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -103,17 +104,9 @@ export function ProjectForm({
   }
 
   const fieldError = (name: string) => {
-    const message = Object.entries(fields).find(
-      ([key]) => key === name || key.startsWith(`${name}.`),
-    )?.[1];
+    const message = fieldMessage(name);
     return message ? <FieldError id={`${id(name)}-error`}>{message}</FieldError> : null;
   };
-  const invalid = (name: string) =>
-    Object.keys(fields).some((key) => key === name || key.startsWith(`${name}.`)) || undefined;
-  const describedBy = (name: string, hint = false) =>
-    [hint ? `${id(name)}-hint` : null, invalid(name) ? `${id(name)}-error` : null]
-      .filter(Boolean)
-      .join(" ") || undefined;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
