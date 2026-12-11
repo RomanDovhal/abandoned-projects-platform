@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+
+# Environment files (keep .env.example committed)
+.env
+.env.*
+!.env.example
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+
+# Build & TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# OS & editor
+.DS_Store
+*.log
+
+# Agent tooling
+.opencode/
+opencode.json

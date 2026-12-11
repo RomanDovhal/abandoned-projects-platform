@@ -9,7 +9,7 @@ A free platform that matches forgotten GitHub repositories with people who need 
 
 ![BIT Festival 2026](https://img.shields.io/badge/BIT%20Festival%202026-2nd%20place-silver?style=for-the-badge)
 ![Category](https://img.shields.io/badge/category-Classic-blue?style=for-the-badge)
-![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
+![License](https://img.shields.io/badge/license-All%20rights%20reserved-red?style=for-the-badge)
 
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
@@ -26,19 +26,19 @@ A free platform that matches forgotten GitHub repositories with people who need 
 
 ## 🏆 Hackathon result
 
-Built in 24 hours by team **Burmalda** at the **[BIT Festival 2026](https://bit.bestgliwice.pl/)** hackathon in Gliwice, Poland, and awarded **2nd place in the Classic category**. The theme was *"Nie marnuj, podaj dalej"* ("Don't waste it, pass it on").
+Built in 24 hours by team **Burmalda** at the **[BIT Festival 2026](https://bit.bestgliwice.pl/)** hackathon in Gliwice, Poland, and awarded **2nd place in the Classic category**. The theme was _"Nie marnuj, podaj dalej"_ ("Don't waste it, pass it on").
 
-> This repository is a project showcase. The source code is not published here because I plan to keep developing the project.
+> The full source code is published here for viewing and evaluation only. It is **not open source**: see [LICENSE](LICENSE).
 
 ## 💡 The problem
 
 Two groups of people never meet.
 
-| Developers | Small businesses, NGOs, communities |
-| --- | --- |
-| Finished or almost finished apps gather dust on GitHub | Run on a notebook, Excel and Messenger |
-| No time to promote them | Don't know the words "CRM" or "open source" |
-| No idea who could use them | Can't afford a software house, and SaaS is too expensive and too complicated |
+| Developers                                             | Small businesses, NGOs, communities                                          |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Finished or almost finished apps gather dust on GitHub | Run on a notebook, Excel and Messenger                                       |
+| No time to promote them                                | Don't know the words "CRM" or "open source"                                  |
+| No idea who could use them                             | Can't afford a software house, and SaaS is too expensive and too complicated |
 
 **The code they need often already exists. It is just sitting on a shelf.**
 
@@ -51,7 +51,8 @@ Marketplaces like SideProjectors or Flippa sell projects to developers and inves
 <td width="50%" valign="top">
 
 ### I'm looking for a tool
-*No account, in plain language.*
+
+_No account, in plain language._
 
 1. Describe the problem in everyday words.
 2. Get matching free projects, ranked by meaning rather than by keywords.
@@ -62,7 +63,8 @@ Marketplaces like SideProjectors or Flippa sell projects to developers and inves
 <td width="50%" valign="top">
 
 ### I have a project
-*Sign in with GitHub.*
+
+_Sign in with GitHub._
 
 1. Pick a repository.
 2. AI reads the README and writes a project card and a LinkedIn post in seconds.
@@ -121,14 +123,14 @@ fewer than 3 catalogue hits?
   <a href="docs/presentation.pdf"><img src="docs/06-numbers.jpg" alt="The project in numbers" width="860"></a>
 </p>
 
-| | |
-| --- | --- |
-| **89** projects in the demo catalogue | 9 from authors, 80 from GitHub |
-| **10** categories | 43 subcategories |
-| **13** audience groups | from beauty salons to animal shelters |
-| **~3 s** per project card | from README to a Polish description |
-| **117** unit tests | plus E2E tests in CI |
-| **0 PLN** for users | and it should stay that way |
+|                                       |                                       |
+| ------------------------------------- | ------------------------------------- |
+| **89** projects in the demo catalogue | 9 from authors, 80 from GitHub        |
+| **10** categories                     | 43 subcategories                      |
+| **13** audience groups                | from beauty salons to animal shelters |
+| **~3 s** per project card             | from README to a Polish description   |
+| **117** unit tests                    | plus E2E tests in CI                  |
+| **0 PLN** for users                   | and it should stay that way           |
 
 ## 🗺️ What's next
 
@@ -140,6 +142,28 @@ fewer than 3 catalogue hits?
 
 **Roman Dovhal**, fullstack developer. [GitHub](https://github.com/RomanDovhal)
 
+## 🛠️ Run locally
+
+```bash
+cp .env.example .env.local   # set AI_PROVIDER=mock for offline development
+pnpm install
+pnpm db:generate
+pnpm api:types
+pnpm db:migrate
+pnpm seed
+pnpm dev
+```
+
+| Script                         | Purpose                                                       |
+| ------------------------------ | ------------------------------------------------------------- |
+| `pnpm dev` / `pnpm build`      | Development server / production build                         |
+| `pnpm typecheck` / `pnpm lint` | TypeScript strict check / ESLint + Prettier                   |
+| `pnpm test` / `pnpm e2e`       | Vitest unit tests / Playwright E2E (desktop and mobile)       |
+| `pnpm seed`                    | Seed demo projects and needs from `prisma/seed/projects.json` |
+| `pnpm api:types`               | Regenerate API types from `openapi/api.yaml`                  |
+
+More detail: [product spec](docs/spec.md), [architecture](docs/architecture.md), [decision log](docs/decisions.md).
+
 ## 📄 License
 
-[MIT](LICENSE) © 2026 Roman Dovhal
+© 2026 Roman Dovhal. All rights reserved. The code is published for viewing only; using, copying, modifying or deploying it requires written permission. See [LICENSE](LICENSE).

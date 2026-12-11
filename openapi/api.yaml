@@ -1,0 +1,1597 @@
+openapi: 3.1.0
+info:
+  title: Abandoned Projects API
+  version: 0.5.0
+  description: >
+    REST API for Abandoned Projects ("Nie marnuj — podaj dalej"): connects abandoned GitHub
+    projects with people who need simple digital tools via plain-language Polish AI matching.
+servers:
+  - url: /api
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /repos:
+    get:
+      operationId: listMyRepos
+      summary: List authenticated author's GitHub repositories
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Optional substring filter on repository name or description
+      responses:
+        "200":
+          description: Author repositories
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RepoListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /taxonomy:
+    get:
+      operationId: getTaxonomy
+      summary: Fixed categories, subcategories, audiences and licences used to classify projects and needs
+      responses:
+        "200":
+          description: The Abandoned Projects taxonomy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxonomyResponse"
+  /projects/generate-card:
+    post:
+      operationId: generateProjectCard
+      summary: Inspect a GitHub repository and generate a Polish project card with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateCardRequest"
+      responses:
+        "200":
+          description: Generated Polish project card draft
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedProjectCard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /projects:
+    get:
+      operationId: listProjects
+      summary: List published projects in the public catalogue
+      parameters:
+        - name: tag
+          in: query
+          required: false
+          description: Free-form keyword (legacy). Prefer the taxonomy filters below.
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          description: Category slug from the fixed taxonomy (`GET /taxonomy`).
+          schema:
+            type: string
+        - name: subcategory
+          in: query
+          required: false
+          description: Subcategory slug from the fixed taxonomy.
+          schema:
+            type: string
+        - name: audience
+          in: query
+          required: false
+          description: Audience slug from the fixed taxonomy.
+          schema:
+            type: string
+        - name: licence
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/LicenceFilter"
+        - name: source
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ProjectSource"
+        - name: mode
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/HandoverMode"
+        - name: readiness
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ReadinessLevel"
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 12
+      responses:
+        "200":
+          description: Paginated project list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectListResponse"
+    post:
+      operationId: publishProject
+      summary: Publish a reviewed project card and store its vector embedding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "201":
+          description: Published project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /projects/{slug}:
+    get:
+      operationId: getProjectBySlug
+      summary: Get public project / experience card by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public project card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    patch:
+      operationId: updateProject
+      summary: Edit, publish or hide the author's own project (drafts included)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectRequest"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /projects/{slug}/claim:
+    post:
+      operationId: claimProject
+      summary: The GitHub owner of a harvested repository takes over its card
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Card claimed — the author can now edit it
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [slug]
+                properties:
+                  slug:
+                    type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Only the repository owner on GitHub can claim the card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /projects/{slug}/media:
+    post:
+      operationId: uploadProjectMedia
+      summary: Upload a screenshot / photo for the author's own project (JPG, PNG, WebP; max 6)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, alt]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                alt:
+                  type: string
+                  minLength: 3
+                  maxLength: 200
+      responses:
+        "201":
+          description: Stored image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectMediaItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /projects/{slug}/media/{id}:
+    patch:
+      operationId: updateProjectMedia
+      summary: Change alt text, make cover or move an image (owner only)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMediaRequest"
+      responses:
+        "200":
+          description: Images in their new order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectMediaList"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteProjectMedia
+      summary: Delete an image (owner only)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Remaining images
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectMediaList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /media/{id}:
+    get:
+      operationId: getMedia
+      summary: Image bytes. Images of unpublished projects are served only to the owner.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The image
+          content:
+            image/jpeg: {}
+            image/png: {}
+            image/webp: {}
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /match:
+    post:
+      operationId: matchProjects
+      summary: Match a plain-Polish need against published projects with AI gap analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchRequest"
+      responses:
+        "200":
+          description: Ranked project matches or honest no-match result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /match/github:
+    post:
+      operationId: discoverOnGitHub
+      summary: Live GitHub search for a need the catalogue covers poorly; fitting repos join the catalogue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchRequest"
+      responses:
+        "200":
+          description: Matches found on GitHub right now (possibly none)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitHubDiscoveryResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "502":
+          description: GitHub or AI unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /chat:
+    post:
+      operationId: chatWithAssistant
+      summary: One turn with the seeker assistant — asks about criteria and recommends real projects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Assistant reply, possibly with project picks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "502":
+          description: AI unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /requests:
+    post:
+      operationId: createRequest
+      summary: Submit a seeker request to a project author (no login required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestPayload"
+      responses:
+        "201":
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateRequestResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /inbox:
+    get:
+      operationId: listAuthorInbox
+      summary: List seeker requests for projects owned by the authenticated author
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/RequestStatus"
+      responses:
+        "200":
+          description: Author request inbox
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboxResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /inbox/{id}:
+    patch:
+      operationId: updateInboxRequestStatus
+      summary: Update status of a request in the author's inbox
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRequestStatusPayload"
+      responses:
+        "200":
+          description: Updated inbox item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InboxItem"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /needs:
+    get:
+      operationId: listNeeds
+      summary: List open needs on the public Needs Board (text only, never exposes emails)
+      parameters:
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: audience
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public needs list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NeedListResponse"
+    post:
+      operationId: createNeed
+      summary: Publish an unmet need to the public Needs Board (no login required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNeedPayload"
+      responses:
+        "201":
+          description: Need published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicNeed"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /needs/{id}/responses:
+    post:
+      operationId: respondToNeed
+      summary: Authenticated author responds "Mam rozwiązanie" to a public need
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNeedResponsePayload"
+      responses:
+        "201":
+          description: Author response recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicNeedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+components:
+  responses:
+    BadRequest:
+      description: Validation or malformed request error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    TooManyRequests:
+      description: Rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    HandoverMode:
+      type: string
+      enum: [USE, CO_DEVELOP, TAKE_OVER]
+    ReadinessLevel:
+      type: string
+      enum: [PROTOTYPE, MVP, READY]
+    RequestStatus:
+      type: string
+      enum: [NEW, ACCEPTED, REJECTED]
+    NeedStatus:
+      type: string
+      enum: [OPEN, RESOLVED, CLOSED]
+    ProjectSource:
+      type: string
+      description: AUTHOR — published by a signed-in author; GITHUB — harvested from GitHub, author not on Abandoned Projects.
+      enum: [AUTHOR, GITHUB]
+    LicenceFilter:
+      type: string
+      description: >
+        komercyjnie — commercial use allowed; swobodna — permissive / public domain;
+        copyleft — shared changes must stay open.
+      enum: [komercyjnie, swobodna, copyleft]
+    SubcategorySlugs:
+      type: array
+      description: Subcategory slugs from the fixed taxonomy.
+      items:
+        type: string
+    AudienceSlugs:
+      type: array
+      description: Audience slugs from the fixed taxonomy.
+      items:
+        type: string
+
+    GitHubStats:
+      type: object
+      required: [ownerLogin, stars, language, topics, pushedAt]
+      properties:
+        ownerLogin:
+          type: ["string", "null"]
+        stars:
+          type: ["integer", "null"]
+        language:
+          type: ["string", "null"]
+        topics:
+          type: array
+          items:
+            type: string
+        pushedAt:
+          type: ["string", "null"]
+          format: date-time
+
+    TaxonomySubcategory:
+      type: object
+      required: [slug, name]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+    TaxonomyCategory:
+      type: object
+      required: [slug, name, description, subcategories]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        subcategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxonomySubcategory"
+    TaxonomyLicence:
+      type: object
+      required: [spdx, name, commercialUse, shareChanges, attributionRequired]
+      properties:
+        spdx:
+          type: string
+        name:
+          type: string
+        commercialUse:
+          type: boolean
+        shareChanges:
+          type: boolean
+        attributionRequired:
+          type: boolean
+    TaxonomyResponse:
+      type: object
+      required: [categories, audiences, licences]
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxonomyCategory"
+        audiences:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxonomySubcategory"
+        licences:
+          type: array
+          items:
+            $ref: "#/components/schemas/TaxonomyLicence"
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    HealthResponse:
+      type: object
+      required: [status, aiProvider, database]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        aiProvider:
+          type: string
+          enum: [gemini, vertex, mock]
+        database:
+          type: string
+          enum: [ok, error]
+
+    PublicAuthor:
+      type: object
+      required: [id, name, githubLogin, image]
+      properties:
+        id:
+          type: string
+        name:
+          type: ["string", "null"]
+        githubLogin:
+          type: ["string", "null"]
+        image:
+          type: ["string", "null"]
+
+    GitHubRepoSummary:
+      type: object
+      required:
+        [id, fullName, name, htmlUrl, description, language, stargazersCount, updatedAt, licence]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        name:
+          type: string
+        htmlUrl:
+          type: string
+          format: uri
+        description:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        stargazersCount:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+        licence:
+          type: ["string", "null"]
+
+    RepoListResponse:
+      type: object
+      required: [repos]
+      properties:
+        repos:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubRepoSummary"
+
+    GenerateCardRequest:
+      type: object
+      required: [repoFullName]
+      properties:
+        repoFullName:
+          type: string
+          example: marek-dev/salon-book
+
+    GeneratedProjectCard:
+      type: object
+      required:
+        - repoFullName
+        - repoUrl
+        - title
+        - summary
+        - tags
+        - stack
+        - readiness
+        - whatWorks
+        - whatMissing
+        - linkedinText
+        - suggestedLicence
+        - suggestedMode
+        - subcategories
+        - audiences
+        - repoLicence
+        - github
+      properties:
+        repoFullName:
+          type: string
+        repoUrl:
+          type: string
+          format: uri
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        subcategories:
+          $ref: "#/components/schemas/SubcategorySlugs"
+        audiences:
+          $ref: "#/components/schemas/AudienceSlugs"
+        repoLicence:
+          type: ["string", "null"]
+          description: SPDX id declared in the repository (wins over any suggestion).
+        github:
+          $ref: "#/components/schemas/GitHubStats"
+        stack:
+          type: array
+          items:
+            type: string
+        readiness:
+          $ref: "#/components/schemas/ReadinessLevel"
+        whatWorks:
+          type: array
+          items:
+            type: string
+        whatMissing:
+          type: array
+          items:
+            type: string
+        linkedinText:
+          type: string
+        suggestedLicence:
+          type: string
+          description: SPDX licence id, or NOASSERTION.
+        suggestedMode:
+          $ref: "#/components/schemas/HandoverMode"
+
+    CreateProjectRequest:
+      type: object
+      required:
+        - repoFullName
+        - repoUrl
+        - title
+        - summary
+        - subcategories
+        - stack
+        - readiness
+        - licence
+        - mode
+        - whatWorks
+        - whatMissing
+        - linkedinText
+      properties:
+        repoFullName:
+          type: string
+        repoUrl:
+          type: string
+          format: uri
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        stack:
+          type: array
+          items:
+            type: string
+        readiness:
+          $ref: "#/components/schemas/ReadinessLevel"
+        licence:
+          type: string
+          description: SPDX licence id, or NOASSERTION.
+        mode:
+          $ref: "#/components/schemas/HandoverMode"
+        whatWorks:
+          type: array
+          items:
+            type: string
+        whatMissing:
+          type: array
+          items:
+            type: string
+        linkedinText:
+          type: string
+        subcategories:
+          allOf:
+            - $ref: "#/components/schemas/SubcategorySlugs"
+          minItems: 1
+          maxItems: 3
+        audiences:
+          allOf:
+            - $ref: "#/components/schemas/AudienceSlugs"
+          maxItems: 4
+        description:
+          type: string
+          maxLength: 5000
+        requirements:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+        videoUrl:
+          type: ["string", "null"]
+          description: YouTube, Vimeo or Loom link.
+        demoUrl:
+          type: ["string", "null"]
+          format: uri
+        published:
+          type: boolean
+          default: true
+          description: false saves a draft (visible only to the author) so photos can be added first.
+
+    UpdateProjectRequest:
+      type: object
+      description: Any subset of editable fields; omitted fields stay unchanged.
+      properties:
+        title:
+          type: string
+        summary:
+          type: string
+        description:
+          type: string
+          maxLength: 5000
+        requirements:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+        videoUrl:
+          type: ["string", "null"]
+        demoUrl:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        subcategories:
+          $ref: "#/components/schemas/SubcategorySlugs"
+        audiences:
+          $ref: "#/components/schemas/AudienceSlugs"
+        stack:
+          type: array
+          items:
+            type: string
+        readiness:
+          $ref: "#/components/schemas/ReadinessLevel"
+        licence:
+          type: string
+        mode:
+          $ref: "#/components/schemas/HandoverMode"
+        whatWorks:
+          type: array
+          items:
+            type: string
+        whatMissing:
+          type: array
+          items:
+            type: string
+        linkedinText:
+          type: string
+        published:
+          type: boolean
+
+    ProjectMediaItem:
+      type: object
+      required: [id, url, alt, width, height]
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        alt:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+
+    ProjectMediaList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectMediaItem"
+
+    UpdateMediaRequest:
+      type: object
+      properties:
+        alt:
+          type: string
+          minLength: 3
+          maxLength: 200
+        makeCover:
+          type: boolean
+          enum: [true]
+        move:
+          type: string
+          enum: [up, down]
+
+    ProjectCover:
+      type: object
+      description: First uploaded photo, otherwise GitHub's generated repository preview.
+      required: [kind, id, url, alt, width, height]
+      properties:
+        kind:
+          type: string
+          enum: [upload, github]
+        id:
+          type: ["string", "null"]
+        url:
+          type: string
+        alt:
+          type: string
+        width:
+          type: integer
+        height:
+          type: integer
+
+    ProjectSummary:
+      type: object
+      required:
+        - id
+        - slug
+        - title
+        - summary
+        - tags
+        - stack
+        - readiness
+        - licence
+        - mode
+        - repoUrl
+        - repoFullName
+        - whatWorks
+        - whatMissing
+        - owner
+        - createdAt
+        - subcategories
+        - audiences
+        - source
+        - github
+        - cover
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        stack:
+          type: array
+          items:
+            type: string
+        readiness:
+          $ref: "#/components/schemas/ReadinessLevel"
+        licence:
+          type: string
+        mode:
+          $ref: "#/components/schemas/HandoverMode"
+        repoUrl:
+          type: string
+          format: uri
+        repoFullName:
+          type: string
+        whatWorks:
+          type: array
+          items:
+            type: string
+        whatMissing:
+          type: array
+          items:
+            type: string
+        owner:
+          description: Null for projects harvested from GitHub whose author is not on Abandoned Projects.
+          oneOf:
+            - $ref: "#/components/schemas/PublicAuthor"
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+        subcategories:
+          $ref: "#/components/schemas/SubcategorySlugs"
+        audiences:
+          $ref: "#/components/schemas/AudienceSlugs"
+        source:
+          $ref: "#/components/schemas/ProjectSource"
+        github:
+          $ref: "#/components/schemas/GitHubStats"
+        cover:
+          $ref: "#/components/schemas/ProjectCover"
+
+    ProjectDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProjectSummary"
+        - type: object
+          required:
+            [
+              linkedinText,
+              updatedAt,
+              description,
+              requirements,
+              videoUrl,
+              videoEmbedUrl,
+              demoUrl,
+              media,
+              published,
+            ]
+          properties:
+            linkedinText:
+              type: string
+            description:
+              type: string
+            requirements:
+              type: array
+              items:
+                type: string
+            videoUrl:
+              type: ["string", "null"]
+            videoEmbedUrl:
+              type: ["string", "null"]
+              description: Privacy-friendly embed URL (youtube-nocookie, Vimeo dnt, Loom).
+            demoUrl:
+              type: ["string", "null"]
+            media:
+              type: array
+              items:
+                $ref: "#/components/schemas/ProjectMediaItem"
+            published:
+              type: boolean
+            updatedAt:
+              type: string
+              format: date-time
+
+    ProjectListResponse:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectSummary"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    MatchRequest:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 10
+          maxLength: 1000
+        filters:
+          $ref: "#/components/schemas/MatchFilters"
+
+    MatchFilters:
+      type: object
+      description: Optional hard filters applied before semantic ranking.
+      properties:
+        category:
+          type: string
+        audience:
+          type: string
+        licence:
+          $ref: "#/components/schemas/LicenceFilter"
+
+    MatchInterpretation:
+      type: object
+      description: How the AI understood the query in terms of the fixed taxonomy.
+      required: [subcategories, audiences]
+      properties:
+        subcategories:
+          $ref: "#/components/schemas/SubcategorySlugs"
+        audiences:
+          $ref: "#/components/schemas/AudienceSlugs"
+
+    MatchItem:
+      type: object
+      required:
+        [project, score, coJuzMa, czegoBrakuje, explanation, matchedSubcategories, matchedAudiences]
+      properties:
+        project:
+          $ref: "#/components/schemas/ProjectSummary"
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+        coJuzMa:
+          type: array
+          items:
+            type: string
+        czegoBrakuje:
+          type: array
+          items:
+            type: string
+        explanation:
+          type: string
+        matchedSubcategories:
+          $ref: "#/components/schemas/SubcategorySlugs"
+        matchedAudiences:
+          $ref: "#/components/schemas/AudienceSlugs"
+
+    SuggestedNeedDraft:
+      type: object
+      required: [title, description, tags, subcategories, audiences]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        subcategories:
+          $ref: "#/components/schemas/SubcategorySlugs"
+        audiences:
+          $ref: "#/components/schemas/AudienceSlugs"
+
+    MatchResponse:
+      type: object
+      required: [query, matched, matches, interpretation]
+      properties:
+        query:
+          type: string
+        interpretation:
+          $ref: "#/components/schemas/MatchInterpretation"
+        matched:
+          type: boolean
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchItem"
+        suggestedNeed:
+          $ref: "#/components/schemas/SuggestedNeedDraft"
+
+    GitHubDiscoveryResponse:
+      allOf:
+        - $ref: "#/components/schemas/MatchResponse"
+        - type: object
+          required: [searchedGitHub, discovered]
+          properties:
+            searchedGitHub:
+              type: boolean
+              description: false when discovery is disabled or no search phrase could be built
+            discovered:
+              type: integer
+              minimum: 0
+
+    ChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+
+    ChatRequest:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 24
+          description: Whole conversation so far (the server keeps no chat state); the last one is the user's.
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        website:
+          type: string
+          description: Honeypot — must stay empty.
+
+    ChatCriteria:
+      type: object
+      description: What the assistant searched for, shown to the seeker for transparency.
+      required: [query, category, audience, commercial, readiness]
+      properties:
+        query:
+          type: string
+        category:
+          type: [string, "null"]
+        audience:
+          type: [string, "null"]
+        commercial:
+          type: boolean
+        readiness:
+          description: Minimum readiness the seeker accepts.
+          oneOf:
+            - $ref: "#/components/schemas/ReadinessLevel"
+            - type: "null"
+
+    ChatPick:
+      type: object
+      required: [project, reason, score]
+      properties:
+        project:
+          $ref: "#/components/schemas/ProjectSummary"
+        reason:
+          type: string
+        score:
+          type: number
+
+    ChatResponse:
+      type: object
+      required: [reply, picks, suggestions, criteria, foundOnGitHub, offerNeed]
+      properties:
+        reply:
+          type: string
+        picks:
+          type: array
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/ChatPick"
+        suggestions:
+          type: array
+          maxItems: 4
+          description: Short quick replies the seeker can click.
+          items:
+            type: string
+        criteria:
+          oneOf:
+            - $ref: "#/components/schemas/ChatCriteria"
+            - type: "null"
+        foundOnGitHub:
+          type: boolean
+        offerNeed:
+          type: boolean
+          description: Nothing fits — suggest publishing the need.
+
+    CreateRequestPayload:
+      type: object
+      required: [projectId, requesterName, requesterEmail, action, message, consent]
+      properties:
+        projectId:
+          type: string
+        requesterName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        requesterEmail:
+          type: string
+          format: email
+        action:
+          $ref: "#/components/schemas/HandoverMode"
+        message:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        consent:
+          type: boolean
+          const: true
+        website:
+          type: string
+          description: Hidden anti-spam honeypot field; must be empty
+
+    CreateRequestResponse:
+      type: object
+      required: [id, status, emailNotificationSent, createdAt]
+      properties:
+        id:
+          type: string
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+        emailNotificationSent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    InboxItem:
+      type: object
+      required:
+        - id
+        - projectId
+        - projectSlug
+        - projectTitle
+        - requesterName
+        - requesterEmail
+        - action
+        - message
+        - status
+        - emailNotificationSent
+        - createdAt
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        projectSlug:
+          type: string
+        projectTitle:
+          type: string
+        requesterName:
+          type: string
+        requesterEmail:
+          type: string
+          format: email
+        action:
+          $ref: "#/components/schemas/HandoverMode"
+        message:
+          type: string
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+        emailNotificationSent:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    InboxResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InboxItem"
+
+    UpdateRequestStatusPayload:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/RequestStatus"
+
+    PublicNeedResponse:
+      type: object
+      required: [id, message, createdAt, author]
+      properties:
+        id:
+          type: string
+        message:
+          type: string
+        projectSlug:
+          type: ["string", "null"]
+        projectTitle:
+          type: ["string", "null"]
+        repoUrl:
+          type: ["string", "null"]
+        author:
+          $ref: "#/components/schemas/PublicAuthor"
+        createdAt:
+          type: string
+          format: date-time
+
+    PublicNeed:
+      type: object
+      required:
+        [
+          id,
+          title,
+          description,
+          tags,
+          subcategories,
+          audiences,
+          status,
+          responseCount,
+          responses,
+          createdAt,
+        ]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        subcategories:
+          $ref: "#/components/schemas/SubcategorySlugs"
+        audiences:
+          $ref: "#/components/schemas/AudienceSlugs"
+        status:
+          $ref: "#/components/schemas/NeedStatus"
+        responseCount:
+          type: integer
+        responses:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicNeedResponse"
+        createdAt:
+          type: string
+          format: date-time
+
+    NeedListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicNeed"
+
+    CreateNeedPayload:
+      type: object
+      required: [title, description]
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 140
+        description:
+          type: string
+          minLength: 15
+          maxLength: 2000
+        tags:
+          type: array
+          items:
+            type: string
+        subcategories:
+          allOf:
+            - $ref: "#/components/schemas/SubcategorySlugs"
+          maxItems: 3
+          description: Optional — classified automatically from the text when omitted.
+        audiences:
+          allOf:
+            - $ref: "#/components/schemas/AudienceSlugs"
+          maxItems: 4
+        contactEmail:
+          type: string
+          format: email
+          description: Optional private email (never exposed publicly)
+        website:
+          type: string
+          description: Hidden anti-spam honeypot field; must be empty
+
+    CreateNeedResponsePayload:
+      type: object
+      required: [message]
+      properties:
+        projectId:
+          type: string
+        repoUrl:
+          type: string
+          format: uri
+        message:
+          type: string
+          minLength: 10
+          maxLength: 1000

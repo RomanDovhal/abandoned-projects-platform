@@ -1,0 +1,227 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum HandoverMode {
+  USE
+  CO_DEVELOP
+  TAKE_OVER
+}
+
+enum ReadinessLevel {
+  PROTOTYPE
+  MVP
+  READY
+}
+
+enum RequestStatus {
+  NEW
+  ACCEPTED
+  REJECTED
+}
+
+enum NeedStatus {
+  OPEN
+  RESOLVED
+  CLOSED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  email         String?        @unique
+  emailVerified DateTime?
+  image         String?
+  githubLogin   String?        @unique
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+  projects      Project[]
+  needResponses NeedResponse[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+/// AUTHOR: published by a signed-in author. GITHUB: harvested from GitHub Search, author not on Abandoned Projects.
+enum ProjectSource {
+  AUTHOR
+  GITHUB
+}
+
+model Project {
+  id                String                      @id @default(cuid())
+  slug              String                      @unique
+  /// Null for projects harvested from GitHub whose author has not joined Abandoned Projects.
+  ownerId           String?
+  source            ProjectSource               @default(AUTHOR)
+  repoUrl           String
+  repoFullName      String
+  title             String
+  summary           String
+  /// Free-form keywords (search only). Classification uses the fixed taxonomy below.
+  tags              String[]
+  /// Subcategory slugs from src/server/taxonomy.ts (1–3).
+  subcategories     String[]                    @default([])
+  /// Audience slugs from src/server/taxonomy.ts (0–4).
+  audiences         String[]                    @default([])
+  stack             String[]
+  readiness         ReadinessLevel              @default(MVP)
+  /// SPDX licence id (e.g. MIT, GPL-3.0) or NOASSERTION.
+  licence           String
+  mode              HandoverMode                @default(CO_DEVELOP)
+  whatWorks         String[]
+  whatMissing       String[]
+  linkedinText      String
+  /// Long-form description written by the author (plain text, paragraphs).
+  description       String                      @default("")
+  /// "Co jest potrzebne, żeby uruchomić" — hosting, costs, skills (one item per entry).
+  requirements      String[]                    @default([])
+  /// Canonical YouTube / Vimeo / Loom URL (embedded on the project page).
+  videoUrl          String?
+  /// Live demo URL.
+  demoUrl           String?
+  githubOwnerLogin  String?
+  githubOwnerAvatar String?
+  githubStars       Int?
+  githubLanguage    String?
+  githubTopics      String[]                    @default([])
+  githubPushedAt    DateTime?
+  embedding         Unsupported("vector(768)")?
+  published         Boolean                     @default(true)
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+
+  owner         User?          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  requests      Request[]
+  needResponses NeedResponse[]
+  media         ProjectMedia[]
+
+  @@index([ownerId])
+  @@index([source])
+  @@index([repoFullName])
+  @@index([subcategories], type: Gin)
+  @@index([audiences], type: Gin)
+  @@index([published, createdAt])
+  @@index([mode])
+  @@index([readiness])
+}
+
+model Request {
+  id                    String        @id @default(cuid())
+  projectId             String
+  requesterName         String
+  requesterEmail        String
+  action                HandoverMode
+  message               String
+  consent               Boolean
+  status                RequestStatus @default(NEW)
+  emailNotificationSent Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([status])
+}
+
+model Need {
+  id            String                      @id @default(cuid())
+  title         String
+  description   String
+  tags          String[]
+  subcategories String[]                    @default([])
+  audiences     String[]                    @default([])
+  status        NeedStatus                  @default(OPEN)
+  contactEmail  String?
+  embedding     Unsupported("vector(768)")?
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+
+  responses NeedResponse[]
+
+  @@index([status, createdAt])
+}
+
+model NeedResponse {
+  id        String   @id @default(cuid())
+  needId    String
+  authorId  String
+  projectId String?
+  repoUrl   String?
+  message   String
+  createdAt DateTime @default(now())
+
+  need    Need     @relation(fields: [needId], references: [id], onDelete: Cascade)
+  author  User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([needId, createdAt])
+  @@index([authorId])
+}
+
+/// Screenshots / photos uploaded by the author. Stored in Postgres (bytea) — small, validated images.
+model ProjectMedia {
+  id        String   @id @default(cuid())
+  projectId String
+  /// 0 = cover image.
+  position  Int      @default(0)
+  mimeType  String
+  width     Int
+  height    Int
+  size      Int
+  /// Alternative text — required for accessibility.
+  alt       String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, position])
+}

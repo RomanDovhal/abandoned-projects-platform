@@ -1,0 +1,264 @@
+{
+  "$comment": "Starter Polish demo dataset for Abandoned Projects. Teammates can expand `projects` to 20-30 entries and run `pnpm seed` (idempotent).",
+  "demoAuthor": {
+    "githubLogin": "marek-dev",
+    "name": "Marek Kowalski",
+    "email": "marek.demo@abandoned-projects.local",
+    "image": "https://avatars.githubusercontent.com/u/9919?v=4"
+  },
+  "projects": [
+    {
+      "slug": "salonbook-rezerwacje-kosmetyczne",
+      "repoFullName": "marek-dev/salonbook",
+      "repoUrl": "https://github.com/marek-dev/salonbook",
+      "title": "SalonBook — kalendarz rezerwacji i kartoteka klientek",
+      "summary": "Prosta aplikacja webowa dla małego salonu kosmetycznego lub gabinetu urody. Pozwala umawiać wizyty w przejrzystym kalendarzu tygodniowym oraz prowadzić kartotekę klientek z historią wykonanych zabiegów, alergiami i notatkami kosmetyczki.",
+      "tags": ["salon kosmetyczny", "rezerwacje", "kalendarz", "kartoteka klientek", "usługi"],
+      "stack": ["Next.js", "TypeScript", "PostgreSQL", "Tailwind CSS"],
+      "readiness": "MVP",
+      "licence": "MIT",
+      "mode": "CO_DEVELOP",
+      "whatWorks": [
+        "Przejrzysty kalendarz rezerwacji wizyt z podziałem na dni i godziny",
+        "Kartoteka klientek z pełną historią zabiegów i notatkami",
+        "Lista zabiegów z czasem trwania i cennikiem"
+      ],
+      "whatMissing": [
+        "Automatyczne przypomnienia SMS dzień przed wizytą",
+        "Płatności online i zadatki przy rezerwacji",
+        "Eksport zestawień do księgowości"
+      ],
+      "linkedinText": "Odkurzyłem swój studencki projekt SalonBook — prosty kalendarz rezerwacji i kartotekę klientek dla małego salonu kosmetycznego! Zamiast leżeć w zapomnianym repozytorium na GitHubie, trafia za darmo na Abandoned Projects. Szukam współautora lub właścicielki gabinetu, z którą dopracujemy brakujące przypomnienia SMS. #NieMarnujPodajDalej #AbandonedProjects #OpenSource",
+      "subcategories": ["rezerwacje-wizyt", "kartoteka-klientow"],
+      "audiences": ["uroda", "mikrofirmy"]
+    },
+    {
+      "slug": "terminarz-studio-wizyty",
+      "repoFullName": "marek-dev/terminarz-studio",
+      "repoUrl": "https://github.com/marek-dev/terminarz-studio",
+      "title": "Terminarz Studio — prosty grafik wizyt",
+      "summary": "Lekki kalendarz zapisów dla małych studiów fryzjerskich, barberów i gabinetów masażu. Umożliwia szybkie blokowanie wolnych slotów godzinowych oraz przegląd dnia na telefonie.",
+      "tags": ["kalendarz", "rezerwacje", "fryzjer", "studio", "grafik"],
+      "stack": ["React", "Vite", "Supabase"],
+      "readiness": "PROTOTYPE",
+      "licence": "MIT",
+      "mode": "USE",
+      "whatWorks": [
+        "Widok dzienny i tygodniowy kalendarza wizyt",
+        "Szybkie dodawanie i przenoszenie terminów",
+        "Responsywny układ na telefon"
+      ],
+      "whatMissing": [
+        "Kartoteka klientów z historią zabiegów i notatkami",
+        "Cennik usług i przypisywanie czasu trwania",
+        "Powiadomienia e-mail i SMS"
+      ],
+      "linkedinText": "Projekt Terminarz Studio powstał w weekend na uczelni i wciąż świetnie sprawdza się jako prosty grafik wizyt. Oddaję go na licencji MIT na Abandoned Projects w trybie Weź i używaj! #NieMarnujPodajDalej #AbandonedProjects",
+      "subcategories": ["rezerwacje-wizyt", "grafik-pracy"],
+      "audiences": ["uroda", "mikrofirmy"]
+    },
+    {
+      "slug": "lapka-adopcje-schronisko",
+      "repoFullName": "marek-dev/lapka-schronisko",
+      "repoUrl": "https://github.com/marek-dev/lapka-schronisko",
+      "title": "Łapka — katalog zwierząt i adopcji dla schroniska",
+      "summary": "Narzędzie dla lokalnych schronisk i fundacji opiekujących się zwierzętami. Ułatwia publikowanie profili psów i kotów do adopcji, zapisywanie historii szczepień oraz umawianie spacerów zapoznawczych z wolontariuszami.",
+      "tags": ["NGO", "schronisko", "adopcje", "zwierzęta", "wolontariat"],
+      "stack": ["Next.js", "Prisma", "PostgreSQL"],
+      "readiness": "MVP",
+      "licence": "Apache-2.0",
+      "mode": "TAKE_OVER",
+      "whatWorks": [
+        "Katalog zwierząt z filtrami po wieku, wielkości i charakterze",
+        "Karta podopiecznego z datami szczepień i zdjęciami",
+        "Formularz zgłoszenia chęci adopcji lub spaceru"
+      ],
+      "whatMissing": [
+        "Grafik dyżurów dla wolontariuszy",
+        "Automatyczne publikowanie ogłoszeń w mediach społecznościowych"
+      ],
+      "linkedinText": "Stworzyliśmy Łapkę na hackathonie dla lokalnego schroniska — oddam projekt w opiekę komuś, kto chce go dalej rozwijać dla fundacji prozwierzęcych! #NieMarnujPodajDalej #AbandonedProjects",
+      "subcategories": ["zwierzeta", "wolontariat"],
+      "audiences": ["ngo"]
+    },
+    {
+      "slug": "korepetytor-rozliczenia-lekcji",
+      "repoFullName": "marek-dev/korepetytor-notes",
+      "repoUrl": "https://github.com/marek-dev/korepetytor-notes",
+      "title": "KorepetytorNotes — grafik zajęć i rozliczenia uczniów",
+      "summary": "Prosty dziennik dla korepetytorów i nauczycieli języków. Pozwala odhaczać przeprowadzone lekcje, śledzić płatności rodziców oraz zapisywać tematy zajęć i prace domowe.",
+      "tags": ["edukacja", "korepetycje", "rozliczenia", "nauczyciel"],
+      "stack": ["TypeScript", "Next.js", "PostgreSQL"],
+      "readiness": "READY",
+      "licence": "MIT",
+      "mode": "USE",
+      "whatWorks": [
+        "Lista uczniów z indywidualnymi stawkami godzinowymi",
+        "Odhaczanie lekcji i automatyczne podsumowanie miesiąca",
+        "Notatki z postępów i zadanych ćwiczeń"
+      ],
+      "whatMissing": [
+        "Wystawianie rachunków PDF dla rodziców",
+        "Synchronizacja z Kalendarzem Google"
+      ],
+      "linkedinText": "Udostępniam za darmo KorepetytorNotes na Abandoned Projects — prosty dziennik lekcji i rozliczeń dla korepetytorów. Bierzcie i używajcie! #NieMarnujPodajDalej #AbandonedProjects",
+      "subcategories": ["lekcje-kursy", "budzet-rozliczenia"],
+      "audiences": ["edukacja", "mikrofirmy"]
+    },
+    {
+      "slug": "piekarnia-zamowienia-przedplata",
+      "repoFullName": "marek-dev/chleb-na-zamowienie",
+      "repoUrl": "https://github.com/marek-dev/chleb-na-zamowienie",
+      "title": "ChlebNaZamówienie — formularz zamówień dla małej piekarni",
+      "summary": "Aplikacja dla rzemieślniczej piekarni lub cukierni przyjmującej zamówienia z wyprzedzeniem na weekend. Klienci wybierają wypieki i godzinę odbioru, a piekarz widzi zbiorczą listę ilości do upieczenia.",
+      "tags": ["gastronomia", "piekarnia", "zamówienia", "rzemiosło"],
+      "stack": ["Next.js", "Tailwind CSS", "PostgreSQL"],
+      "readiness": "MVP",
+      "licence": "MIT",
+      "mode": "CO_DEVELOP",
+      "whatWorks": [
+        "Menu tygodniowe z limitami sztuk na dany dzień",
+        "Zbiorcza lista wypieków dla piekarza",
+        "Potwierdzenie zamówienia z kodem odbioru"
+      ],
+      "whatMissing": [
+        "Płatności BLIK przy składaniu zamówienia",
+        "Powiadomienia SMS o gotowości paczki"
+      ],
+      "linkedinText": "ChlebNaZamówienie to projekt z zajęć webowych, który może pomóc lokalnej piekarni ogarnąć weekendowe zapisy. Dostępny za darmo na Abandoned Projects! #NieMarnujPodajDalej #AbandonedProjects",
+      "subcategories": ["zamowienia", "cennik-menu"],
+      "audiences": ["gastronomia", "mikrofirmy"]
+    },
+    {
+      "slug": "liga-osiedlowa-terminarz",
+      "repoFullName": "marek-dev/liga-osiedlowa",
+      "repoUrl": "https://github.com/marek-dev/liga-osiedlowa",
+      "title": "LigaOsiedlowa — tabela i terminarz amatorskich rozgrywek",
+      "summary": "Serwis dla amatorskich lig piłki nożnej, siatkówki i lokalnych klubów sportowych. Automatycznie liczy punkty, bilans bramek, generuje kolejki spotkań i pokazuje klasyfikację strzelców.",
+      "tags": ["sport", "liga", "terminarz", "społeczność"],
+      "stack": ["React", "Node.js", "PostgreSQL"],
+      "readiness": "READY",
+      "licence": "GPL-3.0",
+      "mode": "USE",
+      "whatWorks": [
+        "Generator terminarza każdy z każdym",
+        "Automatyczna tabela ligowa i lista strzelców",
+        "Widok mobilny dla zawodników na boisku"
+      ],
+      "whatMissing": [
+        "Obsługa fazy pucharowej (drabinka)",
+        "Zgłaszanie składów meczowych przez kapitanów"
+      ],
+      "linkedinText": "Organizujesz amatorską ligę sportową w swojej dzielnicy? LigaOsiedlowa z mojego GitHuba jest gotowa do użycia za darmo na Abandoned Projects! #NieMarnujPodajDalej #AbandonedProjects",
+      "subcategories": ["terminarze-rozgrywek", "wydarzenia"],
+      "audiences": ["sport", "wspolnoty"]
+    },
+    {
+      "slug": "warsztat-karta-zlecenia",
+      "repoFullName": "marek-dev/warsztat-karta",
+      "repoUrl": "https://github.com/marek-dev/warsztat-karta",
+      "title": "WarsztatKarta — zlecenia napraw dla małego mechanika",
+      "summary": "Elektroniczna karta zlecenia dla jednoosobowego warsztatu samochodowego lub serwisu rowerowego. Rejestruje przyjęte pojazdy, listę części, koszty robocizny oraz historię napraw po numerze rejestracyjnym.",
+      "tags": ["warsztat", "mechanik", "zlecenia", "mikrofirma"],
+      "stack": ["TypeScript", "Next.js", "Prisma"],
+      "readiness": "MVP",
+      "licence": "MIT",
+      "mode": "TAKE_OVER",
+      "whatWorks": [
+        "Wyszukiwanie historii pojazdu po numerze rejestracyjnym",
+        "Kosztorys części i robocizny w jednym widoku",
+        "Statusy naprawy: przyjęte, w trakcie, do odbioru"
+      ],
+      "whatMissing": [
+        "Drukowanie protokołu przyjęcia pojazdu do PDF",
+        "Automatyczny SMS do klienta po zakończeniu naprawy"
+      ],
+      "linkedinText": "WarsztatKarta powstała jako praca inżynierska — dziś oddaję ją w opiekę na Abandoned Projects, żeby pomogła małym warsztatom wyjść z papierowych zeszytów. #NieMarnujPodajDalej #AbandonedProjects",
+      "subcategories": ["serwis-zlecenia", "kartoteka-klientow"],
+      "audiences": ["uslugi-lokalne", "mikrofirmy"]
+    },
+    {
+      "slug": "wspolnota-tablica-usterek",
+      "repoFullName": "marek-dev/wspolnota-zgloszenia",
+      "repoUrl": "https://github.com/marek-dev/wspolnota-zgloszenia",
+      "title": "WspólnotaOK — zgłaszanie usterek w bloku i spółdzielni",
+      "summary": "Prosta tablica dla małych wspólnot mieszkaniowych. Mieszkańcy zgłaszają usterki w częściach wspólnych ze zdjęciem, a zarządca oznacza postęp prac i publikuje komunikaty.",
+      "tags": ["wspólnota", "mieszkańcy", "usterki", "społeczność"],
+      "stack": ["Next.js", "TypeScript", "PostgreSQL"],
+      "readiness": "PROTOTYPE",
+      "licence": "BSD-3-Clause",
+      "mode": "CO_DEVELOP",
+      "whatWorks": [
+        "Zgłaszanie usterek z podziałem na klatki i kategorie",
+        "Widok statusów napraw widoczny dla mieszkańców",
+        "Tablica ogłoszeń zarządu wspólnoty"
+      ],
+      "whatMissing": [
+        "Dodawanie zdjęć usterek bezpośrednio z telefonu",
+        "Głosowania online nad uchwałami wspólnoty"
+      ],
+      "linkedinText": "Masz ochotę rozwinąć narzędzie dla lokalnych wspólnot mieszkaniowych? WspólnotaOK szuka współautora na Abandoned Projects! #NieMarnujPodajDalej #AbandonedProjects",
+      "subcategories": ["zgloszenia-usterek", "ogloszenia"],
+      "audiences": ["wspolnoty"]
+    },
+    {
+      "slug": "takenote-notatki-markdown",
+      "repoFullName": "taniarascia/takenote",
+      "repoUrl": "https://github.com/taniarascia/takenote",
+      "title": "TakeNote — notatnik Markdown w przeglądarce",
+      "summary": "Prosty notatnik do pisania i porządkowania notatek w formacie Markdown, działający w przeglądarce. Przydaje się zespołom i organizacjom do prowadzenia wspólnej bazy wiedzy, procedur i notatek ze spotkań.",
+      "tags": ["notatki", "baza wiedzy", "markdown"],
+      "subcategories": ["baza-wiedzy"],
+      "audiences": ["ngo"],
+      "stack": ["React", "TypeScript", "Redux"],
+      "readiness": "MVP",
+      "licence": "MIT",
+      "mode": "USE",
+      "whatWorks": [
+        "Pisanie notatek w Markdown z podglądem",
+        "Kategorie i ulubione notatki",
+        "Działa w przeglądarce bez instalacji"
+      ],
+      "whatMissing": [
+        "Współdzielenie notatek w zespole",
+        "Logowanie i synchronizacja między urządzeniami"
+      ],
+      "linkedinText": "Znalazłem na Abandoned Projects darmowy notatnik Markdown z GitHuba — świetny na bazę wiedzy dla małej organizacji. #NieMarnujPodajDalej #AbandonedProjects",
+      "source": "GITHUB"
+    }
+  ],
+  "needs": [
+    {
+      "title": "Rezerwacja sali w osiedlowym domu kultury",
+      "description": "Prowadzimy mały dom kultury na osiedlu i mamy trzy salki na warsztaty, próby zespołów i spotkania mieszkańców. Szukamy prostego kalendarza online, żeby instruktorzy widzieli wolne terminy bez ciągłego dzwonienia.",
+      "tags": ["społeczność", "kalendarz", "rezerwacje", "kultura"],
+      "withDemoResponse": true,
+      "subcategories": ["rezerwacje-sal"],
+      "audiences": ["kultura", "wspolnoty"]
+    },
+    {
+      "title": "Ewidencja sprzętu biwakowego dla drużyny harcerskiej",
+      "description": "Przed każdym obozem gubimy się w papierowej liście namiotów, karimat i menażek wypożyczanych harcerzom. Przydałaby się prosta aplikacja do odhaczania kto co wypożyczył i w jakim stanie oddał.",
+      "tags": ["harcerstwo", "NGO", "wypożyczalnia", "sprzęt"],
+      "withDemoResponse": false,
+      "subcategories": ["wypozyczalnia", "inwentarz"],
+      "audiences": ["ngo"]
+    },
+    {
+      "title": "Archiwum nut i nagrań prób dla lokalnego chóru",
+      "description": "Nasz amatorski chór ma ponad 40 osób i kilkadziesiąt utworów w PDF oraz nagrania głosów na dyktafonie. Chcielibyśmy prosty katalog po tytule i głosie (sopran, alt, tenor, bas), łatwy w obsłudze dla seniorów.",
+      "tags": ["kultura", "chór", "seniorzy", "archiwum"],
+      "withDemoResponse": false,
+      "subcategories": ["galeria-media", "dokumenty-archiwum"],
+      "audiences": ["kultura"]
+    },
+    {
+      "title": "Grafik zbiórek i wydawania paczek dla lokalnego banku żywności",
+      "description": "Koordynujemy kilkunastu wolontariuszy, którzy odbierają nadwyżki jedzenia ze sklepów i dzielą paczki dla potrzebujących rodzin. Potrzebujemy lekkiej tablicy zmian i listy punktów odbioru.",
+      "tags": ["NGO", "wolontariat", "pomoc", "żywność"],
+      "withDemoResponse": false,
+      "subcategories": ["zbiorki-darowizny", "wolontariat"],
+      "audiences": ["ngo"]
+    }
+  ]
+}
