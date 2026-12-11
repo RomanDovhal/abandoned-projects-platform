@@ -5,45 +5,11 @@ import {
   projectEmbeddingText,
   toProjectDetail,
   toProjectSummary,
-  type ProjectWithOwner,
 } from "@/server/projects";
 import { projectListQuerySchema } from "@/server/validation";
+import { projectRow } from "../fixtures/project-row";
 
-const row: ProjectWithOwner = {
-  id: "p1",
-  slug: "salonbook",
-  ownerId: "u1",
-  repoUrl: "https://github.com/marek-dev/salonbook",
-  repoFullName: "marek-dev/salonbook",
-  title: "SalonBook",
-  summary: "Kalendarz wizyt dla salonu.",
-  tags: ["rezerwacje"],
-  subcategories: ["rezerwacje-wizyt"],
-  audiences: ["uroda"],
-  source: "AUTHOR",
-  githubOwnerLogin: null,
-  githubOwnerAvatar: null,
-  githubStars: null,
-  githubLanguage: null,
-  githubTopics: [],
-  githubPushedAt: null,
-  stack: ["Next.js"],
-  readiness: "MVP",
-  licence: "MIT",
-  mode: "CO_DEVELOP",
-  whatWorks: ["Kalendarz"],
-  whatMissing: ["SMS"],
-  linkedinText: "Udostępniam SalonBook #AbandonedProjects",
-  published: true,
-  createdAt: new Date("2026-12-05T10:00:00.000Z"),
-  updatedAt: new Date("2026-12-05T11:00:00.000Z"),
-  owner: { id: "u1", name: "Marek", githubLogin: "marek-dev", image: null },
-  description: "",
-  requirements: [],
-  videoUrl: null,
-  demoUrl: null,
-  media: [],
-};
+const row = projectRow;
 
 describe("project serialization", () => {
   it("maps rows to the public summary without the LinkedIn text", () => {

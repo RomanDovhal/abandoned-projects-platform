@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { isDemoLoginEnabled, isGitHubOAuthConfigured } from "@/server/demo-login";
-import { zodFieldErrors } from "@/server/http";
+import { jsonError, readJsonBody, validationError, zodFieldErrors } from "@/server/http";
 
 describe("zodFieldErrors", () => {
   it("keeps the first Polish message per field path", () => {
@@ -35,5 +35,36 @@ describe("demo login guard", () => {
       true,
     );
     expect(isGitHubOAuthConfigured({ AUTH_GITHUB_ID: "id", AUTH_GITHUB_SECRET: " " })).toBe(false);
+  });
+});
+
+describe("API error responses", () => {
+  it("returns the first field message as the error, with all fields in the details", async () => {
+    const result = z
+      .object({ title: z.string().min(5, "Za krótki tytuł.") })
+      .safeParse({ title: "" });
+    if (result.success) throw new Error("expected a validation error");
+
+    const response = validationError(result.error);
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: "Za krótki tytuł.",
+      details: { fields: { title: "Za krótki tytuł." } },
+    });
+  });
+
+  it("omits details when there are none", async () => {
+    const response = jsonError(404, "Nie znaleziono zasobu.");
+
+    expect(response.status).toBe(404);
+    await expect(response.json()).resolves.toEqual({ error: "Nie znaleziono zasobu." });
+  });
+
+  it("reads a JSON body and returns undefined for malformed JSON", async () => {
+    const post = (body: string) => new Request("http://localhost/api", { method: "POST", body });
+
+    await expect(readJsonBody(post('{"a":1}'))).resolves.toEqual({ a: 1 });
+    await expect(readJsonBody(post("{oops"))).resolves.toBeUndefined();
   });
 });

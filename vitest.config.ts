@@ -9,6 +9,8 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "lcov", "json-summary"],
       include: ["src/server/**/*.ts", "src/features/**/*.ts"],
+      // Copy, type-only modules and re-export barrels hold no logic to test.
+      exclude: ["src/features/i18n/**", "src/server/api-types.ts", "src/server/**/index.ts"],
     },
   },
   resolve: {

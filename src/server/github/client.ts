@@ -116,10 +116,7 @@ export async function listAuthorRepos(
       language: repo.language,
       stargazersCount: repo.stargazers_count,
       updatedAt: repo.updated_at,
-      licence:
-        repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION"
-          ? repo.license.spdx_id
-          : null,
+      licence: repoLicenceId(repo),
     }))
     .filter((repo) => {
       if (!normalizedQuery) return true;
@@ -239,6 +236,15 @@ export class GitHubRateLimitError extends Error {
   }
 }
 
+/** Throws GitHubRateLimitError for 403/429 responses, with the reset time when GitHub sends it. */
+function throwIfRateLimited(response: Response): void {
+  if (response.status !== 403 && response.status !== 429) return;
+  const reset = Number(response.headers.get("x-ratelimit-reset"));
+  throw new GitHubRateLimitError(
+    Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000) : null,
+  );
+}
+
 /** GitHub repository search (`/search/repositories`). Counts against the search rate limit only. */
 export async function searchRepositories(
   query: string,
@@ -251,12 +257,7 @@ export async function searchRepositories(
     headers: buildHeaders(options.token),
     cache: "no-store",
   });
-  if (response.status === 403 || response.status === 429) {
-    const reset = Number(response.headers.get("x-ratelimit-reset"));
-    throw new GitHubRateLimitError(
-      Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000) : null,
-    );
-  }
+  throwIfRateLimited(response);
   if (!response.ok) {
     throw new Error(`GitHub search failed (${response.status}).`);
   }
@@ -294,12 +295,7 @@ export async function fetchReadme(
     headers,
     cache: "no-store",
   });
-  if (response.status === 403 || response.status === 429) {
-    const reset = Number(response.headers.get("x-ratelimit-reset"));
-    throw new GitHubRateLimitError(
-      Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000) : null,
-    );
-  }
+  throwIfRateLimited(response);
   if (!response.ok) return "";
   return (await response.text()).slice(0, MAX_README_CHARS);
 }
