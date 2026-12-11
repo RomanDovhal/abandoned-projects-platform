@@ -14,13 +14,11 @@ import {
 export const HANDOVER_MODES = ["USE", "CO_DEVELOP", "TAKE_OVER"] as const;
 export const READINESS_LEVELS = ["PROTOTYPE", "MVP", "READY"] as const;
 export const REQUEST_STATUSES = ["NEW", "ACCEPTED", "REJECTED"] as const;
-export const NEED_STATUSES = ["OPEN", "RESOLVED", "CLOSED"] as const;
 export const PROJECT_SOURCES = ["AUTHOR", "GITHUB"] as const;
 
 export const handoverModeSchema = z.enum(HANDOVER_MODES);
 export const readinessLevelSchema = z.enum(READINESS_LEVELS);
 export const requestStatusSchema = z.enum(REQUEST_STATUSES);
-export const needStatusSchema = z.enum(NEED_STATUSES);
 export const projectSourceSchema = z.enum(PROJECT_SOURCES);
 export const licenceFilterSchema = z.enum(LICENCE_FILTER_KEYS as [string, ...string[]]);
 
@@ -321,6 +319,9 @@ export function slugify(input: string): string {
 }
 
 /** Seeker assistant chat — the browser sends the whole (short) conversation each turn. */
+/** Longest conversation the assistant accepts in one request. */
+const CHAT_MAX_MESSAGES = 24;
+
 export const chatRequestSchema = z.object({
   messages: z
     .array(
@@ -334,10 +335,9 @@ export const chatRequestSchema = z.object({
       }),
     )
     .min(1)
-    .max(24, "Rozmowa jest za długa — zacznij nową.")
+    .max(CHAT_MAX_MESSAGES, "Rozmowa jest za długa — zacznij nową.")
     .refine((messages) => messages.at(-1)?.role === "user", {
       message: "Ostatnia wiadomość musi pochodzić od użytkownika.",
     }),
   website: z.string().optional(),
 });
-export type ChatRequestInput = z.infer<typeof chatRequestSchema>;

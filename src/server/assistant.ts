@@ -21,7 +21,6 @@ import { AUDIENCES, CATEGORIES, classifyText, isAudienceSlug } from "./taxonomy"
  * (then GitHub), and the AI explains only projects that were actually found — it never invents them.
  */
 
-export const CHAT_MAX_MESSAGES = 24;
 /** Only the most recent messages go to the AI. */
 export const CHAT_HISTORY_FOR_AI = 12;
 export const CHAT_MAX_PICKS = 4;

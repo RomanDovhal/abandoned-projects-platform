@@ -129,7 +129,7 @@ fewer than 3 catalogue hits?
 | **10** categories                     | 43 subcategories                      |
 | **13** audience groups                | from beauty salons to animal shelters |
 | **~3 s** per project card             | from README to a Polish description   |
-| **117** unit tests                    | plus E2E tests in CI                  |
+| **110** unit tests                    | plus E2E tests in CI                  |
 | **0 PLN** for users                   | and it should stay that way           |
 
 ## 🗺️ What's next

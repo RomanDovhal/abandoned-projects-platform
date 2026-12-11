@@ -2,10 +2,8 @@
 
 > **Event:** BIT Festival 2026 (Gliwice), category _Klasyczna_  
 > **Theme:** „Nie marnuj — podaj dalej"  
-> **Repo + Presentation Deadline:** Tomorrow 11:30 | **Pitch (7 min):** Tomorrow 11:45  
 > **UI Language:** Polish (`lang="pl"`) everywhere  
-> **Status:** Approved by CEO (Checkpoint 1 complete)
-> **Delivery:** Checkpoint 2 approved. Import, publication and catalogue (Wave 1) run alongside matching, requests/email, Needs Board and inbox (Wave 2). Release each ticket when its own blockers merge: contract-only work can start now; pages requiring shared components wait for them, and E2E waits for the features it exercises.
+> **Status:** MVP delivered at BIT Festival 2026 — 2nd place in the Classic category
 
 ---
 
@@ -69,7 +67,7 @@ Target: runs end-to-end on the deployed production URL within **3 minutes** (bac
 | **MH-4** | **Plain-Language AI Matching + Gap Analysis**            | Natural-language Polish query embedded via pgvector + reranked/explained by Gemini. Returns 3–5 matches with **„Co już ma"** and **„Czego brakuje"**. Below relevance threshold, honestly states no good match and offers 1-click publish to the Needs Board.                                                                                                                                                                            |
 | **MH-5** | **Requests to Author (In-App Inbox + Email)**            | Seeker picks action (**„Użyj"** / **„Rozwijaj wspólnie"** / **„Przejmij opiekę"**), submits name, email, message, and required consent checkbox. Protected by anti-spam (honeypot + IP rate limit + server-side validation). Email is visible **only** to the project author (never on public pages). Stored in DB, visible in author's **„Skrzynka zapytań"** with status management, and triggers an email notification to the author. |
 | **MH-6** | **Public Needs Board („Tablica potrzeb")**               | Public list of unmet needs (submitted directly or transferred from a no-match search). Protected by anti-spam (honeypot + IP rate limit + server-side validation). Public board displays **text only** (never exposes submitter email). Authenticated authors can respond **„Mam rozwiązanie"** by linking an existing Abandoned Projects project or GitHub repo + short note.                                                           |
-| **MH-7** | **Polish UI, Accessibility & Design System**             | 100% Polish copy, cohesive design system (`design.md` + Figma alignment), full keyboard navigation, skip-to-content link, visible focus rings, **high-contrast mode toggle**, **larger-font toggle**, alt texts, explicit `<label>`s, ARIA live regions.                                                                                                                                                                                 |
+| **MH-7** | **Polish UI, Accessibility & Design System**             | 100% Polish copy, cohesive design system (Tailwind tokens + shadcn/ui), full keyboard navigation, skip-to-content link, visible focus rings, **high-contrast mode toggle**, **larger-font toggle**, alt texts, explicit `<label>`s, ARIA live regions.                                                                                                                                                                                   |
 | **MH-8** | **Server-Side AI Abstraction & Deterministic Mock**      | Provider abstraction: Vertex AI (Google Gemini) in deployed environments; deterministic mock provider (embeddings + card gen + matching) in CI/E2E with zero external secrets required.                                                                                                                                                                                                                                                  |
 
 ### Nice-to-Have (only after MVP is green & before code freeze)
@@ -153,7 +151,7 @@ Target: runs end-to-end on the deployed production URL within **3 minutes** (bac
 
 ## 6. Demo Data Needs (20–30 Seeded Projects)
 
-Teammates will prepare realistic Polish demo data (imported via `pnpm seed`, idempotent, with pre-computed or auto-generated embeddings):
+Realistic Polish demo data is seeded (imported via `pnpm seed`, idempotent, with pre-computed or auto-generated embeddings):
 
 - **Total projects:** **20–30** varied abandoned/side projects across non-tech-friendly domains so search & browsing feel genuinely alive:
   - **Beauty & personal services (2 projects — critical for demo):**
@@ -180,5 +178,5 @@ Teammates will prepare realistic Polish demo data (imported via `pnpm seed`, ide
 | **pgvector embedding mismatch between mock and Vertex AI**            | Medium | Medium     | Lock vector dimension in Prisma/SQL (e.g. `vector(768)` for Vertex `text-embedding-004`) across both Vertex provider and deterministic mock provider; re-run seed embedding script on production DB.       |
 | **GitHub OAuth callback or token issues on deployed URL**             | High   | Medium     | Verify OAuth app callback URL for both `localhost` and production URL on Day 1; keep a pre-authenticated demo browser profile ready before pitch.                                                          |
 | **Email delivery blocked / lands in spam during demo**                | Medium | High       | Treat email sending as best-effort async/logged notification; primary visible confirmation in demo is the in-app **„Skrzynka zapytań"** + delivery status indicator so email hiccups never break the flow. |
-| **Inconsistent Polish copy or broken a11y across parallel agent PRs** | Medium | Medium     | Enforce Polish UI copy & accessibility checklist in `AGENTS.md` and `design.md`; add automated Playwright checks for high-contrast, font-size, labels, and keyboard navigation.                            |
+| **Inconsistent Polish copy or broken a11y across parallel agent PRs** | Medium | Medium     | Enforce Polish UI copy & accessibility checklist in `AGENTS.md`; add automated Playwright checks for high-contrast, font-size, labels, and keyboard navigation.                                            |
 | **Scope creep in 24 h window**                                        | High   | High       | Strict MVP boundary; Nice-to-Have tickets only created if all MH-1..MH-8 pass E2E before freeze (~07:30–08:00 tomorrow).                                                                                   |

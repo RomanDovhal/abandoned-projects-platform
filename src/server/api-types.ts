@@ -24,7 +24,6 @@ export type PublicNeedResponse = Schemas["PublicNeedResponse"];
 export type NeedListResponse = Schemas["NeedListResponse"];
 export type ErrorResponse = Schemas["ErrorResponse"];
 export type ProjectSourceValue = Schemas["ProjectSource"];
-export type LicenceFilterValue = Schemas["LicenceFilter"];
 export type GitHubStats = Schemas["GitHubStats"];
 export type MatchFilters = Schemas["MatchFilters"];
 export type MatchInterpretation = Schemas["MatchInterpretation"];

@@ -1,5 +1,5 @@
 {
-  "$comment": "Starter Polish demo dataset for Abandoned Projects. Teammates can expand `projects` to 20-30 entries and run `pnpm seed` (idempotent).",
+  "$comment": "Polish demo dataset for Abandoned Projects. Loaded idempotently with `pnpm seed`.",
   "demoAuthor": {
     "githubLogin": "marek-dev",
     "name": "Marek Kowalski",

@@ -121,16 +121,6 @@ export function getLicenceInfo(value: string | null | undefined): LicenceInfo {
   );
 }
 
-export const LICENCE_KIND_LABELS: Record<LicenceKind, string> = {
-  "public-domain": "Domena publiczna",
-  permissive: "Licencja swobodna",
-  "weak-copyleft": "Słaby copyleft",
-  copyleft: "Copyleft",
-  "network-copyleft": "Copyleft (także dla usług online)",
-  "non-commercial": "Tylko niekomercyjnie",
-  unknown: "Licencja nieokreślona",
-};
-
 /** Plain-Polish statements for badges on project cards. */
 export function licenceSummary(value: string | null | undefined): string[] {
   const info = getLicenceInfo(value);

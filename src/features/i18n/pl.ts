@@ -2,7 +2,6 @@ export const pl = {
   brand: {
     name: "Abandoned Projects",
     slogan: "Nie marnuj — podaj dalej",
-    tagline: "Porzucone projekty z GitHuba znajdują nowych użytkowników",
     description:
       "Opisz swoją potrzebę zwykłym językiem po polsku. Sztuczna inteligencja dopasuje gotowe, darmowe projekty z cmentarzyska repozytoriów i pokaże, co już działa, a czego jeszcze brakuje.",
   },
@@ -14,7 +13,6 @@ export const pl = {
     needs: "Tablica potrzeb",
     addProject: "Dodaj projekt z GitHuba",
     inbox: "Skrzynka zapytań",
-    signInGithub: "Zaloguj się przez GitHub",
     signOut: "Wyloguj",
   },
   a11y: {
@@ -49,18 +47,11 @@ export const pl = {
     heroTitle: "Nie marnuj kodu — podaj projekt dalej",
     heroLead:
       "Każdy programista ma cmentarzysko repozytoriów. Z drugiej strony małe firmy, NGO i lokalne społeczności potrzebują prostych narzędzi. Abandoned Projects łączy obie strony za darmo.",
-    seekerCardTitle: "Szukasz prostego narzędzia?",
-    seekerCardDesc:
-      "Opisz problem po polsku, bez żargonu technicznego i bez logowania. Zobaczysz 3–5 projektów wraz z uczciwą analizą „Co już ma” i „Czego brakuje”.",
     seekerCta: "Przeglądaj katalog",
     authorCardTitle: "Masz niedokończony projekt na GitHubie?",
     authorCardDesc:
       "Połącz GitHuba, wybierz repozytorium i w mniej niż 15 sekund otrzymaj polską kartę projektu oraz gotowy post na LinkedIn.",
     authorCta: "Dodaj projekt z GitHuba",
-    needsCardTitle: "Nie znalazłeś dopasowania?",
-    needsCardDesc:
-      "Opublikuj potrzebę na Tablicy potrzeb. Programiści mogą odpowiedzieć przyciskiem „Mam rozwiązanie”.",
-    needsCta: "Otwórz Tablicę potrzeb",
     needsHeading: "Czego szukają inni",
     needsLead:
       "Potrzeby osób, które nie znalazły gotowego narzędzia. Masz rozwiązanie? Odpowiedz na tablicy.",
@@ -68,7 +59,6 @@ export const pl = {
     needsEmpty: "Nikt jeszcze nie opublikował potrzeby.",
   },
   assistant: {
-    navLabel: "Asystent",
     title: "Asystent Abandoned Projects",
     lead: "Porozmawiaj jak z doradcą: opisz swoją sytuację, a asystent dopyta o szczegóły i dobierze darmowe narzędzie z katalogu albo z GitHuba — z uczciwym „czego brakuje”.",
     greeting:
@@ -168,14 +158,12 @@ export const pl = {
     githubNothing: "Sprawdziliśmy też GitHuba — nic więcej nie pasuje wystarczająco dobrze.",
     githubFailed: "Nie udało się teraz przeszukać GitHuba.",
     loadingAnnouncement: "Trwa wyszukiwanie pasujących projektów...",
-    genericError: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
     filtersToggle: "Zawęź wyszukiwanie (opcjonalnie)",
     filterCategory: "Dziedzina",
     filterAudience: "Dla kogo",
     filterCommercial: "Chcę używać w firmie (licencja pozwala na użytek komercyjny)",
     anyOption: "Dowolna",
     understoodAs: "Rozumiemy, że szukasz:",
-    matchedOn: "Wspólne kategorie",
     fromGithub: "Projekt z GitHuba",
   },
   catalogue: {
@@ -184,7 +172,6 @@ export const pl = {
     filtersLabel: "Filtry katalogu",
     searchLabel: "Szukaj w katalogu",
     searchPlaceholder: "Np. rezerwacje, schronisko, faktury",
-    tagLabel: "Zastosowanie",
     categoryLabel: "Kategoria",
     subcategoryLabel: "Podkategoria",
     audienceLabel: "Dla kogo",
@@ -239,7 +226,6 @@ export const pl = {
     copied: "Skopiowano",
     copyFailed: "Nie udało się skopiować — zaznacz tekst ręcznie.",
     openGithub: "Zobacz repozytorium na GitHubie",
-    publishButton: "Opublikuj projekt",
     details: "Szczegóły",
     author: "Autor",
     stack: "Technologie",
@@ -279,42 +265,14 @@ export const pl = {
     published: (date: string) => `Opublikowano ${date}`,
     backToCatalogue: "Wróć do katalogu",
   },
-  projectImport: {
-    loadingRepos: "Pobieramy repozytoria z GitHuba…",
-    signInAgain: "Zaloguj się ponownie, aby połączyć się z GitHubem.",
-    repoError: "Nie udało się pobrać repozytoriów.",
-    retry: "Spróbuj ponownie",
-    noRepos: "Na Twoim koncie GitHub nie znaleźliśmy publicznych repozytoriów.",
-    filter: "Filtruj według nazwy lub opisu",
-    repoLabel: "Repozytorium",
-    chooseRepo: "Wybierz repozytorium",
-    noMatches: "Żadne repozytorium nie pasuje do filtra.",
-    generate: "Wygeneruj kartę projektu",
-    generating: "Generujemy kartę projektu po polsku…",
-    cardError: "Nie udało się wygenerować karty projektu.",
-    linkedin: "Post na LinkedIn",
-    edit: "Przejdź do edycji",
-    editorPending: "Szkic jest gotowy. Formularz edycji będzie dostępny w kolejnym etapie.",
-    back: "Wróć do podglądu",
-  },
   needs: {
     boardTitle: "Tablica potrzeb",
     boardLead:
       "Potrzeby, dla których nie znaleźliśmy jeszcze gotowego projektu. Programiści mogą odpowiedzieć przyciskiem „Mam rozwiązanie”.",
-    listTitle: "Otwarte potrzeby",
     publish: "Opublikuj potrzebę",
     publishing: "Trwa publikowanie potrzeby…",
-    publishError: "Nie udało się opublikować potrzeby. Spróbuj ponownie.",
     loading: "Trwa wczytywanie potrzeb…",
-    loadError: "Nie udało się wczytać potrzeb. Odśwież stronę, aby spróbować ponownie.",
     responseCount: (count: number) => `Liczba odpowiedzi: ${count}`,
-    viewProject: "Zobacz projekt",
-    viewRepository: "Zobacz repozytorium",
-    validation: {
-      title: "Tytuł musi mieć od 5 do 140 znaków.",
-      description: "Opis musi mieć od 15 do 2000 znaków.",
-      tags: "Podaj maksymalnie 6 tagów, każdy do 40 znaków.",
-    },
     respondButton: "Mam rozwiązanie",
     privacyNotice:
       "Na tablicy wyświetlamy wyłącznie treść potrzeb — nigdy nie publikujemy adresów e-mail.",
@@ -417,7 +375,6 @@ export const pl = {
     githubCoverNote: "Podgląd z GitHuba — autor nie dodał jeszcze zdjęć.",
     draftBanner:
       "To jest szkic — widzisz go tylko Ty. Dodaj zdjęcia i opublikuj, gdy karta będzie gotowa.",
-    hiddenBanner: "Projekt jest ukryty — nie widać go w katalogu ani w wyszukiwaniu.",
     editProject: "Edytuj projekt",
     preview: "Podgląd strony projektu",
     editTitle: "Edytuj projekt",
@@ -525,5 +482,3 @@ export const pl = {
     note: "Abandoned Projects · BIT Festival 2026 · Nie marnuj — podaj dalej",
   },
 } as const;
-
-export type PolishCopy = typeof pl;
