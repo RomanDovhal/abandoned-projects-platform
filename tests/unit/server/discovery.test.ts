@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
+import { cosineSimilarity } from "@/server/ai";
 import { MockAiProvider } from "@/server/ai/mock";
 import {
   buildDiscoveryQuery,
-  cosineSimilarity,
   discoveryRejection,
   isGitHubDiscoveryEnabled,
   keywordsSchema,

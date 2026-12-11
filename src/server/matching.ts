@@ -278,20 +278,15 @@ export async function analyseGap(
   }
 }
 
-export async function matchProjects(
-  query: string,
-  filters: MatchFilters = {},
-): Promise<MatchResponse> {
-  const ai = getAiProvider();
-  const [queryVector, interpretation] = await Promise.all([
-    ai.embed(query, "RETRIEVAL_QUERY"),
-    interpretQuery(ai, query),
-  ]);
+/** The published projects closest to the query vector, honouring the hard filters. */
+async function nearestPublishedProjects(
+  queryVector: readonly number[],
+  filters: MatchFilters,
+): Promise<{ id: string; score: number; subcategories: string[]; audiences: string[] }[]> {
   const vectorLiteral = toPgVectorLiteral(queryVector);
   const filterSql = buildMatchFilterSql(filters);
   const extraWhere =
     filterSql.length > 0 ? Prisma.sql` AND ${Prisma.join(filterSql, " AND ")}` : Prisma.empty;
-
   const rows = await db.$queryRaw<
     { id: string; score: number; subcategories: string[]; audiences: string[] }[]
   >`
@@ -301,35 +296,36 @@ export async function matchProjects(
     ORDER BY "embedding" <=> ${vectorLiteral}::vector
     LIMIT ${MATCH_CANDIDATE_LIMIT}
   `;
+  // Raw queries do not guarantee a JS number for computed columns.
+  return rows.map((row) => ({ ...row, score: Number(row.score) }));
+}
 
-  const ranked = rankCandidates(
-    rows.map((row) => ({ ...row, score: Number(row.score) })),
-    interpretation,
-  );
-  const rankedById = new Map(ranked.map((candidate) => [candidate.id, candidate]));
-  const selected = selectMatches(ranked, getMatchThreshold(ai.name));
-
-  if (selected.length === 0) {
-    return {
-      query,
-      interpretation,
-      matched: false,
-      matches: [],
-      suggestedNeed: suggestNeedDraft(query, interpretation),
-    };
-  }
-
+/** Public summaries of the given projects, keyed by id. */
+async function loadSummaries(ids: string[]): Promise<Map<string, ProjectSummary>> {
   const projects = await db.project.findMany({
-    where: { id: { in: selected.map((candidate) => candidate.id) } },
+    where: { id: { in: ids } },
     include: projectWithOwnerInclude,
   });
-  const byId = new Map(projects.map((project) => [project.id, toProjectSummary(project)]));
+  return new Map(projects.map((project) => [project.id, toProjectSummary(project)]));
+}
 
-  const matches = await Promise.all(
+/**
+ * Turns selected candidates into match items: loads their public summaries and runs the
+ * gap analysis for each in parallel. Candidates whose project is gone are dropped.
+ */
+export async function buildMatchItems(
+  ai: AiProvider,
+  query: string,
+  selected: readonly ScoredCandidate[],
+  ranked: readonly RankedCandidate[],
+): Promise<MatchItem[]> {
+  const byId = await loadSummaries(selected.map((candidate) => candidate.id));
+  const rankingById = new Map(ranked.map((candidate) => [candidate.id, candidate]));
+  return Promise.all(
     selected.flatMap((candidate): Promise<MatchItem>[] => {
       const project = byId.get(candidate.id);
-      const ranking = rankedById.get(candidate.id);
       if (!project) return [];
+      const ranking = rankingById.get(candidate.id);
       return [
         analyseGap(ai, query, project).then((gap) => ({
           project,
@@ -343,7 +339,34 @@ export async function matchProjects(
       ];
     }),
   );
+}
 
+export async function matchProjects(
+  query: string,
+  filters: MatchFilters = {},
+): Promise<MatchResponse> {
+  const ai = getAiProvider();
+  const [queryVector, interpretation] = await Promise.all([
+    ai.embed(query, "RETRIEVAL_QUERY"),
+    interpretQuery(ai, query),
+  ]);
+  const ranked = rankCandidates(
+    await nearestPublishedProjects(queryVector, filters),
+    interpretation,
+  );
+  const selected = selectMatches(ranked, getMatchThreshold(ai.name));
+
+  if (selected.length === 0) {
+    return {
+      query,
+      interpretation,
+      matched: false,
+      matches: [],
+      suggestedNeed: suggestNeedDraft(query, interpretation),
+    };
+  }
+
+  const matches = await buildMatchItems(ai, query, selected, ranked);
   return { query, interpretation, matched: matches.length > 0, matches };
 }
 
@@ -363,21 +386,8 @@ export async function searchCatalogue(
 ): Promise<CatalogueHit[]> {
   const ai = getAiProvider();
   const queryVector = await ai.embed(query, "RETRIEVAL_QUERY");
-  const vectorLiteral = toPgVectorLiteral(queryVector);
-  const filterSql = buildMatchFilterSql(filters);
-  const extraWhere =
-    filterSql.length > 0 ? Prisma.sql` AND ${Prisma.join(filterSql, " AND ")}` : Prisma.empty;
-  const rows = await db.$queryRaw<
-    { id: string; score: number; subcategories: string[]; audiences: string[] }[]
-  >`
-    SELECT "id", "subcategories", "audiences", 1 - ("embedding" <=> ${vectorLiteral}::vector) AS score
-    FROM "Project"
-    WHERE "published" = true AND "embedding" IS NOT NULL${extraWhere}
-    ORDER BY "embedding" <=> ${vectorLiteral}::vector
-    LIMIT ${MATCH_CANDIDATE_LIMIT}
-  `;
   const ranked = rankCandidates(
-    rows.map((row) => ({ ...row, score: Number(row.score) })),
+    await nearestPublishedProjects(queryVector, filters),
     options.interpretation ?? { subcategories: [], audiences: [] },
   );
   const selected = selectMatches(
@@ -386,11 +396,7 @@ export async function searchCatalogue(
     options.limit ?? MATCH_CANDIDATE_LIMIT,
   );
   if (selected.length === 0) return [];
-  const projects = await db.project.findMany({
-    where: { id: { in: selected.map((row) => row.id) } },
-    include: projectWithOwnerInclude,
-  });
-  const byId = new Map(projects.map((project) => [project.id, toProjectSummary(project)]));
+  const byId = await loadSummaries(selected.map((row) => row.id));
   return selected.flatMap((row) => {
     const project = byId.get(row.id);
     return project ? [{ project, score: Number(row.score.toFixed(4)) }] : [];

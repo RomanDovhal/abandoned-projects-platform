@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { getAiProvider } from "./ai";
-import type { GitHubDiscoveryResponse, MatchItem } from "./api-types";
+import { cosineSimilarity, getAiProvider } from "./ai";
+import type { GitHubDiscoveryResponse } from "./api-types";
 import { db } from "./db";
 import {
   fetchReadme,
@@ -11,13 +11,12 @@ import {
 import { prepareHarvested, storeHarvested } from "./harvest";
 import { getLicenceInfo } from "./licences";
 import {
-  analyseGap,
+  buildMatchItems,
   getMatchThreshold,
   rankCandidates,
   selectMatches,
   suggestNeedDraft,
 } from "./matching";
-import { projectWithOwnerInclude, toProjectSummary } from "./projects";
 import { classifyText, getSubcategory } from "./taxonomy";
 
 /**
@@ -81,20 +80,6 @@ export function discoveryRejection(repo: SearchedRepo, known: ReadonlySet<string
   if (!repo.description || repo.description.trim().length < 15) return "no-description";
   if (!repo.licence || getLicenceInfo(repo.licence).kind === "unknown") return "no-licence";
   return null;
-}
-
-export function cosineSimilarity(a: readonly number[], b: readonly number[]): number {
-  let dot = 0;
-  let normA = 0;
-  let normB = 0;
-  for (let i = 0; i < Math.min(a.length, b.length); i += 1) {
-    const x = a[i] ?? 0;
-    const y = b[i] ?? 0;
-    dot += x * y;
-    normA += x * x;
-    normB += y * y;
-  }
-  return normA > 0 && normB > 0 ? dot / Math.sqrt(normA * normB) : 0;
 }
 
 async function keywordsFor(query: string, subcategories: readonly string[]): Promise<string[]> {
@@ -189,31 +174,8 @@ export async function discoverOnGitHub(query: string): Promise<GitHubDiscoveryRe
   const found = stored.filter((row) => row !== null);
   if (found.length === 0) return { ...empty, searchedGitHub: true };
 
-  const selected = selectMatches(rankCandidates(found, interpretation), threshold);
-  const ranked = new Map(rankCandidates(found, interpretation).map((row) => [row.id, row]));
-  const projects = await db.project.findMany({
-    where: { id: { in: selected.map((row) => row.id) } },
-    include: projectWithOwnerInclude,
-  });
-  const byId = new Map(projects.map((project) => [project.id, toProjectSummary(project)]));
-
-  const matches = await Promise.all(
-    selected.flatMap((candidate): Promise<MatchItem>[] => {
-      const project = byId.get(candidate.id);
-      if (!project) return [];
-      return [
-        analyseGap(ai, query, project).then((gap) => ({
-          project,
-          score: Number(candidate.score.toFixed(4)),
-          coJuzMa: gap.coJuzMa,
-          czegoBrakuje: gap.czegoBrakuje,
-          explanation: gap.explanation,
-          matchedSubcategories: ranked.get(candidate.id)?.matchedSubcategories ?? [],
-          matchedAudiences: ranked.get(candidate.id)?.matchedAudiences ?? [],
-        })),
-      ];
-    }),
-  );
+  const ranked = rankCandidates(found, interpretation);
+  const matches = await buildMatchItems(ai, query, selectMatches(ranked, threshold), ranked);
 
   return {
     query,
